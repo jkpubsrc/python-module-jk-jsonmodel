@@ -49,6 +49,7 @@ class AbstractJMElement(jk_prettyprintobj.DumpMixin):
 
 	def _buildErrorTypeMismatch(self, typeStr:str) -> Exception:
 		assert isinstance(typeStr, str)
+		assert typeStr
 
 		if typeStr[0] in "aeiou":
 			typeStr = "an " + typeStr
@@ -163,6 +164,8 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 			location:JMLocation,
 			data:int|str|bool|float|None = None,
 		):
+		if data is not None:
+			assert isinstance(data, (int, str, bool, float))
 
 		super().__init__(location)
 
@@ -348,7 +351,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		if constraints:
 			constraints = _packConstraints(constraints)
 		if constraints:
-			if isinstance(self._data, (int, float)):
+			if isinstance(self._data, (int, float)) and not isinstance(self._data, bool):
 				errMsg = constraints(self._data)
 				if errMsg:
 					raise self._buildConstraintViolation(errMsg)
@@ -367,7 +370,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		if constraints:
 			constraints = _packConstraints(constraints)
 		if constraints:
-			if isinstance(self._data, (int, float)):
+			if isinstance(self._data, (int, float)) and not isinstance(self._data, bool):
 				errMsg = constraints(self._data)
 				if errMsg:
 					raise self._buildConstraintViolation(errMsg)
@@ -438,12 +441,12 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	# --------------------------------------------------------------------------------------------------------------------------------
 
-	def vPimitiveN(self,
+	def vPrimitiveN(self,
 		) -> str|int|float|bool|None:
 		return self._data
 	#
 
-	def vPimitiveE(self,
+	def vPrimitiveE(self,
 		) -> str|int|float|bool:
 		if self._data is None:
 			raise self._buildErrorTypeMismatch("primitive")
@@ -541,7 +544,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vListE(self,
 			*constraints:AbstractConstraint,
-		) -> JMList|None:
+		) -> JMList:
 		if isinstance(self._data, JMList):
 			self._data._checkConstraints(*constraints)
 			return self._data
@@ -636,17 +639,13 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vBoolE(self) -> bool:
 		if isinstance(self._data, JMValue):
-			if isinstance(self._data._data, bool):
-				return self._data._data
+			return self._data.vBoolE()
 		raise self._data._buildErrorTypeMismatch("boolean")
 	#
 
 	def vBoolN(self) -> bool|None:
 		if isinstance(self._data, JMValue):
-			if self._data._data is None:
-				return None
-			if isinstance(self._data._data, bool):
-				return self._data._data
+			return self._data.vBoolN()
 		raise self._data._buildErrorTypeMismatch("boolean")
 	#
 
@@ -654,17 +653,13 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vPrimitiveE(self) -> bool|int|float|str:
 		if isinstance(self._data, JMValue):
-			if isinstance(self._data._data, (int,float,str,bool)):
-				return self._data._data
+			return self._data.vPrimitiveE()
 		raise self._data._buildErrorTypeMismatch("primitive")
 	#
 
 	def vPrimitiveN(self) -> bool|int|float|str|None:
 		if isinstance(self._data, JMValue):
-			if self._data._data is None:
-				return None
-			if isinstance(self._data._data, (int,float,str,bool)):
-				return self._data._data
+			return self._data.vPrimitiveN()
 		raise self._data._buildErrorTypeMismatch("primitive")
 	#
 
@@ -702,6 +697,9 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 			location:JMLocation,
 			data:list[AbstractJMElement],
 		):
+		assert isinstance(data, list)
+		for v in data:
+			assert isinstance(v, AbstractJMElement)
 
 		super().__init__(location)
 
@@ -766,7 +764,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	#
 
 	def __getitem__(self, index:int) -> None|int|float|bool|str|JMList|JMDict:
-		if not isinstance(index, int):
+		if not isinstance(index, int) or isinstance(index, bool):
 			raise TypeError("A list index must be of type 'int'!")
 
 		ret = self._data[index]
@@ -960,7 +958,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 			bAllowNullValues:bool = False,
 		) -> list[str|float|int|bool|None]:
 		ret = []
-		mRetrieveValue = JMValue.vPimitiveN if bAllowNullValues else JMValue.vPimitiveE
+		mRetrieveValue = JMValue.vPrimitiveN if bAllowNullValues else JMValue.vPrimitiveE
 		if constraints:
 			constraints = _packConstraints(constraints)
 			for i, v in enumerate(self._data):
@@ -987,15 +985,12 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		) -> list[JMDict|None]:
 		ret = []
 		for i, v in enumerate(self._data):
-			if bAllowNullValues:
-				if v is None:
-					ret.append(None)
-					continue
+			if isinstance(v, JMDict):
+				ret.append(v)
+			elif bAllowNullValues and isinstance(v, JMValue) and v._data is None:
+				ret.append(None)
 			else:
-				if isinstance(v, JMDict):
-					ret.append(v)
-				else:
-					raise v._buildErrorTypeMismatchIndexed(i, "object")
+				raise v._buildErrorTypeMismatchIndexed(i, "object")
 		return ret
 	#
 

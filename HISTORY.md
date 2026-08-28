@@ -47,5 +47,7 @@
 	* Improved: Type hinting
 	* Fixed: Bug in __contains__()
 	* Improved: constraints
+	* Improved: Ḿore precise type handling
+	* Improved: More unit tests
 
 
