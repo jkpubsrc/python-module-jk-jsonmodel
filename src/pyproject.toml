@@ -21,13 +21,22 @@ keywords = [
 ]
 license = { text = "Apache2" }
 classifiers = [
+	# https://pypi.org/classifiers/
+	# ----------------------------------------------------------------
+	# "Development Status :: 2 - Pre-Alpha",
+	# "Development Status :: 3 - Alpha",
+	# "Development Status :: 4 - Beta",
 	"Development Status :: 5 - Production/Stable",
-	"License :: OSI Approved :: Apache Software License",
+	# "Development Status :: 6 - Mature"
+	# ----------------------------------------------------------------
 	"Programming Language :: Python :: 3",
+	# "Environment :: Console",
+	"License :: OSI Approved :: Apache Software License",
+	# "License :: Other/Proprietary License",
 ]
 dependencies = [
-	"jk_json",
-	"jk_prettyprintobj",
+	"jk_typing >= 0.2025.11.25",
+	"jk_prettyprintobj >= 0.2026.6.7",
 ]
 
 #[project.urls]

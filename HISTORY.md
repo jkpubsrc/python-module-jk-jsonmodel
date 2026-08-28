@@ -49,5 +49,6 @@
 	* Improved: constraints
 	* Improved: Ḿore precise type handling
 	* Improved: More unit tests
+	* Improved: Documentation
 
 

@@ -1,8 +1,14 @@
 
-
+"""
+This python module provides a special parser for JSON files that produces a data model where each value is associated with the location it originated from in the source file.
+"""
 
 __author__ = "Jürgen Knauth"
 __version__ = "0.2026.8.28"
+__email__ = "pubsrc@binary-overflow.de"
+__license__ = "proprietary"
+__copyright__ = "Copyright (c) 2023-2026, Jürgen Knauth"
+__description__ = """This python module provides a special parser for JSON files that produces a data model where each value is associated with the location it originated from in the source file."""
 
 
 
