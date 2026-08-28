@@ -11,8 +11,11 @@ __all__ = (
 
 import typing
 import re
+import ipaddress
+import collections.abc
 
 from .AbstractConstraint import AbstractConstraint
+from .jclasses import JMDict, JMList
 
 
 
@@ -25,11 +28,12 @@ from .AbstractConstraint import AbstractConstraint
 #
 class _MinValue(AbstractConstraint):
 
-	def __init__(self, value) -> None:
+	def __init__(self, value:int|float) -> None:
 		self.__value = value
 	#
 
-	def __call__(self, value) -> str|None:
+	def __call__(self, value:int|float) -> str|None:
+		assert isinstance(value, (int,float)) and not isinstance(value, bool)
 		if value >= self.__value:
 			return None
 		return ">= {}".format(repr(self.__value))
@@ -44,11 +48,12 @@ class _MinValue(AbstractConstraint):
 #
 class _MaxValue(AbstractConstraint):
 
-	def __init__(self, value) -> None:
+	def __init__(self, value:int|float) -> None:
 		self.__value = value
 	#
 
-	def __call__(self, value) -> str|None:
+	def __call__(self, value:int|float) -> str|None:
+		assert isinstance(value, (int,float)) and not isinstance(value, bool)
 		if value <= self.__value:
 			return None
 		return "<= {}".format(repr(self.__value))
@@ -82,11 +87,12 @@ class _ValueIn(AbstractConstraint):
 #
 class _MinLength(AbstractConstraint):
 
-	def __init__(self, value) -> None:
+	def __init__(self, value:int) -> None:
 		self.__value = value
 	#
 
-	def __call__(self, value) -> str|None:
+	def __call__(self, value:str) -> str|None:
+		assert isinstance(value, str)
 		if len(value) >= self.__value:
 			return None
 		return "length >= {}".format(repr(self.__value))
@@ -101,11 +107,12 @@ class _MinLength(AbstractConstraint):
 #
 class _MaxLength(AbstractConstraint):
 
-	def __init__(self, value) -> None:
+	def __init__(self, value:int) -> None:
 		self.__value = value
 	#
 
-	def __call__(self, value) -> str|None:
+	def __call__(self, value:str) -> str|None:
+		assert isinstance(value, str)
 		if len(value) <= self.__value:
 			return None
 		return "length <= {}".format(repr(self.__value))
@@ -126,7 +133,8 @@ class _MatchesRegEx(AbstractConstraint):
 	#
 
 	def __call__(self, value) -> str|None:
-		m = self.__regExPattern.match(value)
+		assert isinstance(value, str)
+		m = self.__regExPattern.fullmatch(value)
 		if m:
 			return None
 		return "/{}/".format(repr(self.__regExPatternStr)[1:-1])
@@ -145,7 +153,8 @@ class _MinSize(AbstractConstraint):
 		self.__value = value
 	#
 
-	def __call__(self, value) -> str|None:
+	def __call__(self, value:JMDict|JMList) -> str|None:
+		assert isinstance(value, (JMDict, JMList))
 		if len(value) >= self.__value:
 			return None
 		return "size >= {}".format(repr(self.__value))
@@ -164,7 +173,8 @@ class _MaxSize(AbstractConstraint):
 		self.__value = value
 	#
 
-	def __call__(self, value) -> str|None:
+	def __call__(self, value:JMDict|JMList) -> str|None:
+		assert isinstance(value, (JMDict, JMList))
 		if len(value) <= self.__value:
 			return None
 		return "size <= {}".format(repr(self.__value))
@@ -178,6 +188,7 @@ class _ValidTCPPort(AbstractConstraint):
 
 	def __call__(self, value) -> str|None:
 		assert isinstance(value, int)
+		assert not isinstance(value, bool)
 		if 0 < value <= 65535:
 			return None
 		return "TCP port"
@@ -196,7 +207,7 @@ class _AbsolutePOSIXPath(AbstractConstraint):
 
 		if "//" in value:
 			return "absolute POSIX path"
-		value = value.replace("\\\\", "x")
+		#value = value.replace("\\\\", "x")
 		for c in value:
 			if c in "|\0*?\\<>:":
 				return "absolute POSIX path"
@@ -209,18 +220,66 @@ class _AbsolutePOSIXPath(AbstractConstraint):
 
 class _AbsoluteWindowsPath(AbstractConstraint):
 
-	def __call__(self, value) -> str|None:
+	def __call__(self, value:str) -> str|None:
 		assert isinstance(value, str)
-		m = re.match("[a-zA-Z]:\\", value)
-		if m is None:
+
+		if re.fullmatch(r"[a-zA-Z]:\\.+", value) is None:
 			return "absolute Windows path"
-		if "\\\\" in value:
+
+		path = value[3:]
+
+		if path.endswith("\\") and path != "":
 			return "absolute Windows path"
-		value = value.replace("\\\\", "x")
-		for c in value:
+
+		if "\\\\" in path:
+			return "absolute Windows path"
+
+		for c in path:
 			if c in "|\0*?/<>:":
 				return "absolute Windows path"
+
 		return None
+	#
+#
+
+class _AbsoluteWindowsPathOrUNC(AbstractConstraint):
+
+	def __call__(self, value:str) -> str|None:
+		assert isinstance(value, str)
+
+		# Drive-qualified absolute Windows path.
+		if re.fullmatch(r"[a-zA-Z]:\\.*", value):
+			path = value[3:]
+
+			if path.endswith("\\") and path != "":
+				return "absolute Windows path or UNC path"
+
+			if "\\\\" in path:
+				return "absolute Windows path or UNC path"
+
+			for c in path:
+				if c in "|\0*?/<>:":
+					return "absolute Windows path or UNC path"
+
+			return None
+
+		# UNC path: \\server\share[\...]
+		if re.fullmatch(r"\\\\[^\\]+\\[^\\]+(?:\\.*)?", value):
+			path = value[2:]
+
+			if path.endswith("\\"):
+				return "absolute Windows path or UNC path"
+
+			if "\\\\" in path:
+				return "absolute Windows path or UNC path"
+
+			for c in path:
+				if c in "|\0*?/<>:":
+					return "absolute Windows path or UNC path"
+
+			return None
+
+		return "absolute Windows path or UNC path"
 	#
 
 #
@@ -232,10 +291,10 @@ class _ValidIP4Address(AbstractConstraint):
 	def __call__(self, value) -> str|None:
 		assert isinstance(value, str)
 		# https://stackoverflow.com/questions/106179/regular-expression-to-match-dns-hostname-or-ip-address
-		m = re.match(r"^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$", value)
+		m = re.fullmatch(r"(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])", value)
 		if m:
 			return None
-		return "TCPv4 address"
+		return "IPv4 address"
 	#
 
 #
@@ -246,11 +305,11 @@ class _ValidIP6Address(AbstractConstraint):
 
 	def __call__(self, value) -> str|None:
 		assert isinstance(value, str)
-		# https://www.oreilly.com/library/view/regular-expressions-cookbook/9781449327453/ch08s17.html
-		m = re.match(r"^(?:[A-F0-9]{1,4}:){7}[A-F0-9]{1,4}$", value)
-		if m:
+		try:
+			ipaddress.IPv6Address(value)
 			return None
-		return "TCPv6 address"
+		except ValueError:
+			return "IPv6 address"
 	#
 
 #
@@ -262,7 +321,16 @@ class _ValidHostName(AbstractConstraint):
 	def __call__(self, value) -> str|None:
 		assert isinstance(value, str)
 		# https://stackoverflow.com/questions/106179/regular-expression-to-match-dns-hostname-or-ip-address
-		m = re.match(r"^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\-]*[A-Za-z0-9])$", value)
+		if len(value) > 253:
+			return "hostname"
+		for label in value.split("."):
+			if len(label) > 63:
+				return "hostname"
+		#m = re.fullmatch(r"(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\-]*[A-Za-z0-9])", value)
+		m = re.fullmatch(
+			r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*",
+			value
+		)
 		if m:
 			return None
 		return "hostname"
@@ -276,6 +344,7 @@ class _Or(AbstractConstraint):
 
 	def __init__(self, errMsg:str, *constraints:AbstractConstraint) -> None:
 		assert isinstance(errMsg, str)
+		assert len(constraints) > 0
 		self.__errMsg = errMsg
 		self.__constraints = constraints
 	#
@@ -300,42 +369,50 @@ class _Or(AbstractConstraint):
 
 def minSize(value:int) -> AbstractConstraint:
 	assert isinstance(value, int)
+	assert value >= 0
 	return _MinSize(value)
 #
 
 def maxSize(value:int) -> AbstractConstraint:
 	assert isinstance(value, int)
+	assert value >= 0
 	return _MaxSize(value)
 #
 
 def minValue(value:int|float) -> AbstractConstraint:
 	assert isinstance(value, (int,float))
+	assert not isinstance(value, bool)
 	return _MinValue(value)
 #
 
 def maxValue(value:int|float) -> AbstractConstraint:
 	assert isinstance(value, (int,float))
+	assert not isinstance(value, bool)
 	return _MaxValue(value)
 #
 
 def valueIn(value:set|list|tuple|typing.Any, *args) -> AbstractConstraint:
 	if len(args) == 0:
-		if str(type(value)) == "<class 'dict_keys'>":
+		if isinstance(value, str):
+			return _ValueIn([value])
+		if isinstance(value, collections.abc.Mapping):
+			return _ValueIn([value])
+		if isinstance(value, collections.abc.Collection):
 			return _ValueIn(value)
-		assert isinstance(value, (set,list,tuple))
-		return _ValueIn(value)
+		return _ValueIn([value])
 	else:
-		_values = [ value, *args ]
-		return _ValueIn(_values)
+		return _ValueIn([value, *args])
 #
 
 def minLength(value:int) -> AbstractConstraint:
 	assert isinstance(value, int)
+	assert value >= 0
 	return _MinLength(value)
 #
 
 def maxLength(value:int) -> AbstractConstraint:
 	assert isinstance(value, int)
+	assert value >= 0
 	return _MaxLength(value)
 #
 
@@ -352,8 +429,12 @@ def absPOSIXPath() -> AbstractConstraint:
 	return _AbsolutePOSIXPath()
 #
 
-def absWindowsPath() -> AbstractConstraint:
-	return _AbsoluteWindowsPath()
+def absWindowsPath(*, bAllowUNC:bool = False) -> AbstractConstraint:
+	assert isinstance(bAllowUNC, bool)
+	if bAllowUNC:
+		return _AbsoluteWindowsPathOrUNC()
+	else:
+		return _AbsoluteWindowsPath()
 #
 
 def ipAddress() -> AbstractConstraint:

@@ -192,7 +192,7 @@ In this case the parser will emit the following error message:
 TODO: Verify checks. If null raise apropriate exception. If not null raise exception with appropriate location.
 TODO: Note all keys not retrieved. Implement two methods:
 	* getSuperfluousKeys()
-	* errorOnSuperfluousKeys(ignoreKeys:typing.Set[str])
+	* errorOnSuperfluousKeys(ignoreKeys:set[str])
 
 ### Pretty print the instantiated data model (using jk_prettyprintobj)
 

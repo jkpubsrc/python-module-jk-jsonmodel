@@ -39,7 +39,7 @@ class _ConstraintSequence(AbstractConstraint):
 	## Constructor
 	################################################################################################################################
 
-	def __init__(self, sequence:typing.List[AbstractConstraint]) -> None:
+	def __init__(self, sequence:list[AbstractConstraint]) -> None:
 		self.__sequence = sequence
 	#
 

@@ -17,15 +17,6 @@ from .AbstractConstraint import AbstractConstraint, _packConstraints
 
 
 
-# AbstractJMElement = typing.NewType("AbstractJElement", object)
-# JMDict = typing.NewType("JMDict", AbstractJMElement)
-# JMList = typing.NewType("JMList", AbstractJMElement)
-# JMValue = typing.NewType("JMValue", AbstractJMElement)
-
-
-
-
-
 
 class AbstractJMElement(jk_prettyprintobj.DumpMixin):
 
@@ -52,7 +43,7 @@ class AbstractJMElement(jk_prettyprintobj.DumpMixin):
 	## Helper Methods
 	################################################################################################################################
 
-	def _dumpVarNames(self) -> typing.List[str]:
+	def _dumpVarNames(self) -> list[str]:
 		raise NotImplementedError()
 	#
 
@@ -191,7 +182,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	## Helper Methods
 	################################################################################################################################
 
-	def _dumpVarNames(self) -> typing.List[str]:
+	def _dumpVarNames(self) -> list[str]:
 		return [
 			"location",
 			"data",
@@ -507,7 +498,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	## Helper Methods
 	################################################################################################################################
 
-	def _dumpVarNames(self) -> typing.List[str]:
+	def _dumpVarNames(self) -> list[str]:
 		return [
 			"location",
 			"key",
@@ -730,7 +721,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	## Helper Methods
 	################################################################################################################################
 
-	def _dumpVarNames(self) -> typing.List[str]:
+	def _dumpVarNames(self) -> list[str]:
 		return [
 			"location",
 			"data",
@@ -847,7 +838,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	def toStrList(self,
 			*constraints:AbstractConstraint,
 			bAllowNullValues:bool = False,
-		) -> typing.List[str|None]:
+		) -> list[str|None]:
 		ret = []
 		mRetrieveValue = JMValue.vStrN if bAllowNullValues else JMValue.vStrE
 		if constraints:
@@ -877,7 +868,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	def toIntList(self,
 			*constraints:AbstractConstraint,
 			bAllowNullValues:bool = False,
-		) -> typing.List[int|None]:
+		) -> list[int|None]:
 		ret = []
 		mRetrieveValue = JMValue.vIntN if bAllowNullValues else JMValue.vIntE
 		if constraints:
@@ -967,7 +958,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	def toPrimitiveList(self,
 			*constraints:AbstractConstraint,
 			bAllowNullValues:bool = False,
-		) -> typing.List[str|float|int|bool|None]:
+		) -> list[str|float|int|bool|None]:
 		ret = []
 		mRetrieveValue = JMValue.vPimitiveN if bAllowNullValues else JMValue.vPimitiveE
 		if constraints:
@@ -1045,7 +1036,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	## Helper Methods
 	################################################################################################################################
 
-	def _dumpVarNames(self) -> typing.List[str]:
+	def _dumpVarNames(self) -> list[str]:
 		return [
 			"location",
 			"data",
@@ -1397,7 +1388,10 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	# --------------------------------------------------------------------------------------------------------------------------------
 
-	def getBoolE(self, key:str, defaultValue:bool|None = None) -> bool:
+	def getBoolE(self,
+			key:str,
+			defaultValue:bool|None = None,
+		) -> bool:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1410,7 +1404,10 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		raise self._buildErrorMissingKey(key)
 	#
 
-	def getBoolN(self, key:str, defaultValue:bool|None = None) -> bool|None:
+	def getBoolN(self,
+			key:str,
+			defaultValue:bool|None = None,
+		) -> bool|None:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1428,7 +1425,10 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	# --------------------------------------------------------------------------------------------------------------------------------
 
-	def getPrimitiveE(self, key:str, defaultValue:str|int|float|bool|None = None) -> str|int|float|bool|None:
+	def getPrimitiveE(self,
+			key:str,
+			defaultValue:str|int|float|bool|None = None,
+		) -> str|int|float|bool:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1441,7 +1441,10 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		raise self._buildErrorMissingKey(key)
 	#
 
-	def getPrimitiveN(self, key:str, defaultValue:str|int|float|bool|None = None) -> str|int|float|bool|None:
+	def getPrimitiveN(self,
+			key:str,
+			defaultValue:str|int|float|bool|None = None,
+		) -> str|int|float|bool|None:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1462,7 +1465,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	def getNumericE(self, key:str,
 			*constraints:AbstractConstraint,
 			defaultValue:int|float|None = None,
-		) -> int|float|None:
+		) -> int|float:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 

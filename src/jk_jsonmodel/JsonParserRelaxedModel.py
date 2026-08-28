@@ -39,7 +39,7 @@ class JsonParserRelaxedModel(jk_json.ParserBase):
 		# loc = ts.location
 
 		n = ts.skipAll("eol", None)
-		hrPath:typing.List[str] = [ "" ]
+		hrPath:list[str] = [ "" ]
 
 		bSuccess, parsedData = self._tryEat_JOBJECT(ctx, hrPath, ts)
 		if not bSuccess:
@@ -56,7 +56,7 @@ class JsonParserRelaxedModel(jk_json.ParserBase):
 	#
 
 	# @jk_json.debugDecorator
-	def _tryEat_JANYVALUE(self, ctx:jk_json.ParsingContext, hrPath:typing.List[str], ts:jk_json.TokenStream)  -> tuple[bool,JMDict|JMList|JMValue|None]:
+	def _tryEat_JANYVALUE(self, ctx:jk_json.ParsingContext, hrPath:list[str], ts:jk_json.TokenStream)  -> tuple[bool,JMDict|JMList|JMValue|None]:
 		# loc = ts.location
 
 		t1 = ts.peek()
@@ -110,7 +110,7 @@ class JsonParserRelaxedModel(jk_json.ParserBase):
 	#
 
 	# @jk_json.debugDecorator
-	def _tryEat_JARRAY(self, ctx:jk_json.ParsingContext, hrPath:typing.List[str], ts:jk_json.TokenStream) -> tuple[bool,JMList|None]:
+	def _tryEat_JARRAY(self, ctx:jk_json.ParsingContext, hrPath:list[str], ts:jk_json.TokenStream) -> tuple[bool,JMList|None]:
 		# loc = ts.location
 
 		t1 = ts.peek()
@@ -134,7 +134,7 @@ class JsonParserRelaxedModel(jk_json.ParserBase):
 	#
 
 	# @jk_json.debugDecorator
-	def _tryEat_JVALUE_LIST(self, ctx:jk_json.ParsingContext, hrPath:typing.List[str], ts:jk_json.TokenStream) -> tuple[bool,list|None]:
+	def _tryEat_JVALUE_LIST(self, ctx:jk_json.ParsingContext, hrPath:list[str], ts:jk_json.TokenStream) -> tuple[bool,list|None]:
 		# loc = ts.location
 
 		retData = []
@@ -164,7 +164,7 @@ class JsonParserRelaxedModel(jk_json.ParserBase):
 	#
 
 	# @jk_json.debugDecorator
-	def _tryEat_JOBJECT(self, ctx:jk_json.ParsingContext, hrPath:typing.List[str], ts:jk_json.TokenStream) -> tuple[bool,JMDict|None]:
+	def _tryEat_JOBJECT(self, ctx:jk_json.ParsingContext, hrPath:list[str], ts:jk_json.TokenStream) -> tuple[bool,JMDict|None]:
 		# loc = ts.location
 
 		t1 = ts.peek()
@@ -190,7 +190,7 @@ class JsonParserRelaxedModel(jk_json.ParserBase):
 	#
 
 	# @jk_json.debugDecorator
-	def _tryEat_JPROPERTY_LIST(self, ctx:jk_json.ParsingContext, hrPath:typing.List[str], ts:jk_json.TokenStream) -> tuple[bool,dict|None]:
+	def _tryEat_JPROPERTY_LIST(self, ctx:jk_json.ParsingContext, hrPath:list[str], ts:jk_json.TokenStream) -> tuple[bool,dict|None]:
 		# loc = ts.location
 
 		retData = {}
@@ -219,7 +219,7 @@ class JsonParserRelaxedModel(jk_json.ParserBase):
 	#
 
 	# @jk_json.debugDecorator
-	def _tryEat_JPROPERTY(self, ctx:jk_json.ParsingContext, hrPath:typing.List[str], ts:jk_json.TokenStream) -> tuple[bool,_JMProperty|None]:
+	def _tryEat_JPROPERTY(self, ctx:jk_json.ParsingContext, hrPath:list[str], ts:jk_json.TokenStream) -> tuple[bool,_JMProperty|None]:
 		# loc = ts.location
 
 		t1 = ts.peek()

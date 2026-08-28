@@ -21,7 +21,7 @@ class BirthdayRecord(jk_prettyprintobj.DumpMixin):
 		self.year = jData.getIntN("year")
 	#
 
-	def _dumpVarNames(self) -> typing.List[str]:
+	def _dumpVarNames(self) -> list[str]:
 		return [
 			"month",
 			"day",
@@ -41,7 +41,7 @@ class PhoneNumberRecord(jk_prettyprintobj.DumpMixin):
 		self.phoneNumber = phoneNumber.vStrN()
 	#
 
-	def _dumpVarNames(self) -> typing.List[str]:
+	def _dumpVarNames(self) -> list[str]:
 		return [
 			"key",
 			"phoneNumber",
@@ -63,7 +63,7 @@ class ContactDataRecord(jk_prettyprintobj.DumpMixin):
 			self.phoneNumbers[k] = PhoneNumberRecord(k, v)
 	#
 
-	def _dumpVarNames(self) -> typing.List[str]:
+	def _dumpVarNames(self) -> list[str]:
 		return [
 			"name",
 			"surename",

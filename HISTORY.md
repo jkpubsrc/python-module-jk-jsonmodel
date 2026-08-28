@@ -46,4 +46,6 @@
 * 2026-08-28:
 	* Improved: Type hinting
 	* Fixed: Bug in __contains__()
+	* Improved: constraints
+
 
