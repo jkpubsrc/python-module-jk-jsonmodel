@@ -29,7 +29,7 @@ class _MinValue(AbstractConstraint):
 		self.__value = value
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		if value >= self.__value:
 			return None
 		return ">= {}".format(repr(self.__value))
@@ -48,7 +48,7 @@ class _MaxValue(AbstractConstraint):
 		self.__value = value
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		if value <= self.__value:
 			return None
 		return "<= {}".format(repr(self.__value))
@@ -67,7 +67,7 @@ class _ValueIn(AbstractConstraint):
 		self.__values = values
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		if value in self.__values:
 			return None
 		return "in {}".format(repr(self.__values))
@@ -86,7 +86,7 @@ class _MinLength(AbstractConstraint):
 		self.__value = value
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		if len(value) >= self.__value:
 			return None
 		return "length >= {}".format(repr(self.__value))
@@ -105,7 +105,7 @@ class _MaxLength(AbstractConstraint):
 		self.__value = value
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		if len(value) <= self.__value:
 			return None
 		return "length <= {}".format(repr(self.__value))
@@ -125,7 +125,7 @@ class _MatchesRegEx(AbstractConstraint):
 		self.__regExPattern = re.compile(regExPatternStr)
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		m = self.__regExPattern.match(value)
 		if m:
 			return None
@@ -145,7 +145,7 @@ class _MinSize(AbstractConstraint):
 		self.__value = value
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		if len(value) >= self.__value:
 			return None
 		return "size >= {}".format(repr(self.__value))
@@ -164,7 +164,7 @@ class _MaxSize(AbstractConstraint):
 		self.__value = value
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		if len(value) <= self.__value:
 			return None
 		return "size <= {}".format(repr(self.__value))
@@ -176,7 +176,7 @@ class _MaxSize(AbstractConstraint):
 
 class _ValidTCPPort(AbstractConstraint):
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		assert isinstance(value, int)
 		if 0 < value <= 65535:
 			return None
@@ -189,7 +189,7 @@ class _ValidTCPPort(AbstractConstraint):
 
 class _AbsolutePOSIXPath(AbstractConstraint):
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		assert isinstance(value, str)
 		if not value.startswith("/"):
 			return "absolute POSIX path"
@@ -209,7 +209,7 @@ class _AbsolutePOSIXPath(AbstractConstraint):
 
 class _AbsoluteWindowsPath(AbstractConstraint):
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		assert isinstance(value, str)
 		m = re.match("[a-zA-Z]:\\", value)
 		if m is None:
@@ -229,7 +229,7 @@ class _AbsoluteWindowsPath(AbstractConstraint):
 
 class _ValidIP4Address(AbstractConstraint):
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		assert isinstance(value, str)
 		# https://stackoverflow.com/questions/106179/regular-expression-to-match-dns-hostname-or-ip-address
 		m = re.match(r"^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$", value)
@@ -244,7 +244,7 @@ class _ValidIP4Address(AbstractConstraint):
 
 class _ValidIP6Address(AbstractConstraint):
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		assert isinstance(value, str)
 		# https://www.oreilly.com/library/view/regular-expressions-cookbook/9781449327453/ch08s17.html
 		m = re.match(r"^(?:[A-F0-9]{1,4}:){7}[A-F0-9]{1,4}$", value)
@@ -259,7 +259,7 @@ class _ValidIP6Address(AbstractConstraint):
 
 class _ValidHostName(AbstractConstraint):
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		assert isinstance(value, str)
 		# https://stackoverflow.com/questions/106179/regular-expression-to-match-dns-hostname-or-ip-address
 		m = re.match(r"^(([a-zA-Z0-9]|[a-zA-Z0-9][a-zA-Z0-9\-]*[a-zA-Z0-9])\.)*([A-Za-z0-9]|[A-Za-z0-9][A-Za-z0-9\-]*[A-Za-z0-9])$", value)
@@ -280,7 +280,7 @@ class _Or(AbstractConstraint):
 		self.__constraints = constraints
 	#
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		for c in self.__constraints:
 			errMsg = c(value)
 			if errMsg is None:
@@ -308,17 +308,17 @@ def maxSize(value:int) -> AbstractConstraint:
 	return _MaxSize(value)
 #
 
-def minValue(value:typing.Union[int,float]) -> AbstractConstraint:
+def minValue(value:int|float) -> AbstractConstraint:
 	assert isinstance(value, (int,float))
 	return _MinValue(value)
 #
 
-def maxValue(value:typing.Union[int,float]) -> AbstractConstraint:
+def maxValue(value:int|float) -> AbstractConstraint:
 	assert isinstance(value, (int,float))
 	return _MaxValue(value)
 #
 
-def valueIn(value:typing.Union[set,list,tuple,typing.Any], *args) -> AbstractConstraint:
+def valueIn(value:set|list|tuple|typing.Any, *args) -> AbstractConstraint:
 	if len(args) == 0:
 		if str(type(value)) == "<class 'dict_keys'>":
 			return _ValueIn(value)

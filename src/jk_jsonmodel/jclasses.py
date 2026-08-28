@@ -1,6 +1,7 @@
 
 
-import os
+from __future__ import annotations
+
 import typing
 
 import jk_prettyprintobj
@@ -16,11 +17,10 @@ from .AbstractConstraint import AbstractConstraint, _packConstraints
 
 
 
-AbstractJMElement = typing.NewType("AbstractJElement", object)
-JMDict = typing.NewType("JMDict", AbstractJMElement)
-JMList = typing.NewType("JMList", AbstractJMElement)
-JMValue = typing.NewType("JMValue", AbstractJMElement)
-
+# AbstractJMElement = typing.NewType("AbstractJElement", object)
+# JMDict = typing.NewType("JMDict", AbstractJMElement)
+# JMList = typing.NewType("JMList", AbstractJMElement)
+# JMValue = typing.NewType("JMValue", AbstractJMElement)
 
 
 
@@ -137,7 +137,7 @@ class AbstractJMElement(jk_prettyprintobj.DumpMixin):
 	## Public Methods
 	################################################################################################################################
 
-	def toJSON(self):
+	def toJSON(self) -> list[int|str|bool|float|None|list|dict]:
 		raise NotImplementedError()
 	#
 
@@ -170,7 +170,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	#
 	def __init__(self,
 			location:JMLocation,
-			data:typing.Union[int,str,bool,float,None] = None,
+			data:int|str|bool|float|None = None,
 		):
 
 		super().__init__(location)
@@ -183,7 +183,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	################################################################################################################################
 
 	@property
-	def data(self):
+	def data(self) -> int|str|bool|float|None:
 		return self._data
 	#
 
@@ -202,7 +202,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	## Public Methods
 	################################################################################################################################
 
-	def toJSON(self):
+	def toJSON(self) -> int|str|bool|float|None:
 		return self._data
 	#
 
@@ -277,13 +277,13 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		if constraints:
 			constraints = _packConstraints(constraints)
 		if constraints:
-			if isinstance(self._data, int):
+			if isinstance(self._data, int) and not isinstance(self._data, bool):
 				errMsg = constraints(self._data)
 				if errMsg:
 					raise self._buildConstraintViolation(errMsg)
 				return self._data
 		else:
-			if isinstance(self._data, int):
+			if isinstance(self._data, int) and not isinstance(self._data, bool):
 				return self._data
 		raise self._buildErrorTypeMismatch("integer")
 	#
@@ -296,13 +296,13 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		if constraints:
 			constraints = _packConstraints(constraints)
 		if constraints:
-			if isinstance(self._data, int):
+			if isinstance(self._data, int) and not isinstance(self._data, bool):
 				errMsg = constraints(self._data)
 				if errMsg:
 					raise self._buildConstraintViolation(errMsg)
 				return self._data
 		else:
-			if isinstance(self._data, int):
+			if isinstance(self._data, int) and not isinstance(self._data, bool):
 				return self._data
 		raise self._buildErrorTypeMismatch("integer")
 	#
@@ -311,7 +311,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vFloatN(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[float,None]:
+		) -> float|None:
 		if self._data is None:
 			return None
 		if constraints:
@@ -351,7 +351,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vNumericN(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[float,int,None]:
+		) -> float|int|None:
 		if self._data is None:
 			return None
 		if constraints:
@@ -370,7 +370,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vNumericE(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[float,int]:
+		) -> float|int:
 		if self._data is None:
 			raise self._buildErrorTypeMismatch("numeric")
 		if constraints:
@@ -380,7 +380,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 				errMsg = constraints(self._data)
 				if errMsg:
 					raise self._buildConstraintViolation(errMsg)
-			return self._data
+				return self._data
 		else:
 			if isinstance(self._data, (int, float)):
 				return self._data
@@ -453,7 +453,7 @@ class JMValue(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	#
 
 	def vPimitiveE(self,
-		) -> typing.Union[str,int,float,bool]:
+		) -> str|int|float|bool:
 		if self._data is None:
 			raise self._buildErrorTypeMismatch("primitive")
 		return self._data
@@ -494,7 +494,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	################################################################################################################################
 
 	@property
-	def data(self):
+	def data(self) -> AbstractJMElement:
 		return self._data
 	#
 
@@ -536,7 +536,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vDictN(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[JMDict,None]:
+		) -> JMDict|None:
 		if isinstance(self._data, JMDict):
 			self._data._checkConstraints(*constraints)
 			return self._data
@@ -550,7 +550,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vListE(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[JMList,None]:
+		) -> JMList|None:
 		if isinstance(self._data, JMList):
 			self._data._checkConstraints(*constraints)
 			return self._data
@@ -559,7 +559,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vListN(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[JMList,None]:
+		) -> JMList|None:
 		if isinstance(self._data, JMList):
 			self._data._checkConstraints(*constraints)
 			return self._data
@@ -617,7 +617,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vFloatN(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[float,None]:
+		) -> float|None:
 		if isinstance(self._data, JMValue):
 			return self._data.vFloatN(*constraints)
 		raise self._data._buildErrorTypeMismatch("float")
@@ -627,7 +627,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vNumericE(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[float,int]:
+		) -> float|int:
 		if isinstance(self._data, JMValue):
 			return self._data.vNumericE(*constraints)
 		raise self._data._buildErrorTypeMismatch("numeric")
@@ -635,7 +635,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def vNumericN(self,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[float,int,None]:
+		) -> float|int|None:
 		if isinstance(self._data, JMValue):
 			return self._data.vNumericN(*constraints)
 		raise self._data._buildErrorTypeMismatch("numeric")
@@ -661,14 +661,14 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	# --------------------------------------------------------------------------------------------------------------------------------
 
-	def vPrimitiveE(self) -> typing.Union[bool,int,float,str]:
+	def vPrimitiveE(self) -> bool|int|float|str:
 		if isinstance(self._data, JMValue):
 			if isinstance(self._data._data, (int,float,str,bool)):
 				return self._data._data
 		raise self._data._buildErrorTypeMismatch("primitive")
 	#
 
-	def vPrimitiveN(self) -> typing.Union[bool,int,float,str,None]:
+	def vPrimitiveN(self) -> bool|int|float|str|None:
 		if isinstance(self._data, JMValue):
 			if self._data._data is None:
 				return None
@@ -685,7 +685,7 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		raise self._data._buildErrorTypeMismatch("value")
 	#
 
-	def vValueN(self) -> typing.Union[JMValue,None]:
+	def vValueN(self) -> JMValue|None:
 		if isinstance(self._data, JMValue):
 			if self._data._data is None:
 				return None
@@ -709,12 +709,12 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	#
 	def __init__(self,
 			location:JMLocation,
-			data:typing.List[AbstractJMElement],
+			data:list[AbstractJMElement],
 		):
 
 		super().__init__(location)
 
-		self._data:typing.List[AbstractJMElement] = data
+		self._data = data
 	#
 
 	################################################################################################################################
@@ -722,7 +722,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	################################################################################################################################
 
 	@property
-	def data(self):
+	def data(self) -> list[AbstractJMElement]:
 		return self._data
 	#
 
@@ -741,7 +741,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	## Public Methods
 	################################################################################################################################
 
-	def toJSON(self):
+	def toJSON(self) -> list[int|str|bool|float|None|list|dict]:
 		ret = []
 		for v in self._data:
 			ret.append(v.toJSON())
@@ -774,7 +774,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		raise self._buildErrorTypeMismatch("value")
 	#
 
-	def __getitem__(self, index:int) -> typing.Union[None,int,float,bool,str,JMList,JMDict]:
+	def __getitem__(self, index:int) -> None|int|float|bool|str|JMList|JMDict:
 		if not isinstance(index, int):
 			raise TypeError("A list index must be of type 'int'!")
 
@@ -797,8 +797,31 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		return self._data.__len__()
 	#
 
-	def __contains__(self, value) -> bool:
-		return value in self._data
+	def __contains__(self, value:None|int|float|bool|str|JMValue|JMList|JMDict|list|dict) -> bool:
+		valueJSON = None
+		bValueJSONCached = False
+		if isinstance(value, (JMList,JMDict)):
+			valueJSON = value.toJSON()
+			bValueJSONCached = True
+
+		if isinstance(value, JMValue):
+			value = value._data
+
+		# ----
+
+		for v in self._data:
+			if isinstance(v, JMValue):
+				if v._data == value:
+					return True
+			elif isinstance(v, (JMList,JMDict)):
+				if bValueJSONCached:
+					if v.toJSON() == valueJSON:
+						return True
+				elif isinstance(value, (list,dict)):
+					if v.toJSON() == value:
+						return True
+
+		return False
 	#
 
 	# --------------------------------------------------------------------------------------------------------------------------------
@@ -884,7 +907,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	def toFloatList(self,
 			*constraints:AbstractConstraint,
 			bAllowNullValues:bool = False,
-		) -> typing.List[typing.Union[float,None]]:
+		) -> list[float|None]:
 		ret = []
 		mRetrieveValue = JMValue.vFloatN if bAllowNullValues else JMValue.vFloatE
 		if constraints:
@@ -914,7 +937,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	def toNumericList(self,
 			*constraints:AbstractConstraint,
 			bAllowNullValues:bool = False,
-		) -> typing.List[typing.Union[float,int,None]]:
+		) -> list[float|int|None]:
 		ret = []
 		mRetrieveValue = JMValue.vNumericN if bAllowNullValues else JMValue.vNumericE
 		if constraints:
@@ -944,7 +967,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	def toPrimitiveList(self,
 			*constraints:AbstractConstraint,
 			bAllowNullValues:bool = False,
-		) -> typing.List[typing.Union[str,float,int,bool,None]]:
+		) -> typing.List[str|float|int|bool|None]:
 		ret = []
 		mRetrieveValue = JMValue.vPimitiveN if bAllowNullValues else JMValue.vPimitiveE
 		if constraints:
@@ -970,7 +993,7 @@ class JMList(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def toDictList(self,
 			bAllowNullValues:bool = False,
-		) -> typing.List[typing.Union[JMDict,None]]:
+		) -> list[JMDict|None]:
 		ret = []
 		for i, v in enumerate(self._data):
 			if bAllowNullValues:
@@ -1000,13 +1023,13 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	#
 	def __init__(self,
 			location:JMLocation,
-			data:typing.Dict[str,_JMProperty],
+			data:dict[str,_JMProperty],
 		):
 
 		super().__init__(location)
 		assert isinstance(data, dict)
 
-		self._data:typing.Dict[str,_JMProperty] = data
+		self._data = data
 	#
 
 	################################################################################################################################
@@ -1014,7 +1037,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	################################################################################################################################
 
 	@property
-	def data(self):
+	def data(self) -> dict[str,_JMProperty]:
 		return self._data
 	#
 
@@ -1033,7 +1056,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	## Public Methods
 	################################################################################################################################
 
-	def toJSON(self):
+	def toJSON(self) -> dict[str,int|str|bool|float|None|list|dict]:
 		ret = {}
 		for k, v in self._data.items():
 			ret[k] = v._data.toJSON()
@@ -1082,7 +1105,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		return self._data.__len__()
 	#
 
-	def valuesv(self) -> typing.Iterable[typing.Union[int,float,str,bool,None,JMList,JMDict]]:
+	def valuesv(self) -> typing.Iterable[int|float|str|bool|None|JMList|JMDict]:
 		for prop in self._data.values():
 			assert isinstance(prop, _JMProperty)
 			if isinstance(prop._data, JMValue):
@@ -1091,7 +1114,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 				yield prop._data
 	#
 
-	def values(self) -> typing.Iterable[typing.Union[JMValue,JMList,JMDict]]:
+	def values(self) -> typing.Iterable[JMValue|JMList|JMDict]:
 		for prop in self._data.values():
 			assert isinstance(prop, _JMProperty)
 			yield prop._data
@@ -1101,7 +1124,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		yield from self._data.keys()
 	#
 
-	def itemsv(self) -> typing.Iterable[typing.Tuple[str,typing.Union[int,float,str,bool,None,JMList,JMDict]]]:
+	def itemsv(self) -> typing.Iterable[typing.Tuple[str,int|float|str|bool|None|JMList|JMDict]]:
 		for key, prop in self._data.items():
 			assert isinstance(prop, _JMProperty)
 			if isinstance(prop._data, JMValue):
@@ -1110,13 +1133,13 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 				yield key, prop._data
 	#
 
-	def items(self) -> typing.Iterable[typing.Tuple[str,typing.Union[JMValue,JMList,JMDict]]]:
+	def items(self) -> typing.Iterable[typing.Tuple[str,JMValue|JMList|JMDict]]:
 		for key, prop in self._data.items():
 			assert isinstance(prop, _JMProperty)
 			yield key, prop._data
 	#
 
-	def __getitem__(self, key:str) -> typing.Union[JMValue,JMList,JMDict]:
+	def __getitem__(self, key:str) -> JMValue|JMList|JMDict:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1127,7 +1150,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		raise self._buildErrorMissingKey(key)
 	#
 
-	def get(self, key:str) -> typing.Union[JMValue,JMList,JMDict]:
+	def get(self, key:str) -> JMValue|JMList|JMDict|None:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1138,7 +1161,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		return None
 	#
 
-	def getv(self, key:str) -> typing.Union[int,float,str,bool,None,JMList,JMDict]:
+	def getv(self, key:str) -> int|float|str|bool|None|JMList|JMDict:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1205,7 +1228,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def getDictE(self, key:str,
 			*constraints:AbstractConstraint,
-			defaultValue:typing.Union[JMDict,None] = None,
+			defaultValue:JMDict|None = None,
 		) -> JMDict:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
@@ -1221,7 +1244,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def getDictN(self, key:str,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[JMDict,None]:
+		) -> JMDict|None:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1235,7 +1258,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def getListE(self, key:str,
 			*constraints:AbstractConstraint,
-			defaultValue:typing.Union[JMList,None] = None,
+			defaultValue:JMList|None = None,
 		) -> JMList:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
@@ -1251,7 +1274,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	def getListN(self, key:str,
 			*constraints:AbstractConstraint,
-		) -> typing.Union[JMList,None]:
+		) -> JMList|None:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1356,7 +1379,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 	def getFloatN(self, key:str,
 			*constraints:AbstractConstraint,
 			defaultValue:int|float|None = None,
-		) -> typing.Union[float,None]:
+		) -> float|None:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
 
@@ -1489,7 +1512,7 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 		if key in self._data:
 			prop = self._data[key]
-			return prop.vValueE()
+			return prop.vValueN()
 		return None
 	#
 

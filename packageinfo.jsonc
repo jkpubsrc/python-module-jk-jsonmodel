@@ -21,7 +21,7 @@
 		"license": "Apache2",
 		"name": "jk_jsonmodel",
 		"packageClass": "python-module",
-		"version": "0.2026.5.17"
+		"version": "0.2026.8.28"
 	},
 	"requirements": {
 		"htmlcssjs_packages": [],

@@ -2,7 +2,7 @@
 
 
 __author__ = "Jürgen Knauth"
-__version__ = "0.2026.5.17"
+__version__ = "0.2026.8.28"
 
 
 
@@ -50,7 +50,7 @@ def loadModelFromStr(
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False,
 		sourceID:str = None,
-	) -> typing.Union[JMDict,JMList]:
+	) -> JMDict|JMList:
 
 	assert isinstance(textToParse, str)
 	assert isinstance(bDebugging, bool)
@@ -132,7 +132,7 @@ def loadModelFromFile(
 		autoDetectEncoding:bool = True,
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False
-	) -> typing.Union[JMDict,JMList]:
+	) -> JMDict|JMList:
 
 	assert isinstance(filePath, str)
 	assert isinstance(bDebugging, bool)
@@ -211,14 +211,14 @@ def loadDictModelFromFile(
 #								Furthermore NaN, positive and negative infinitiy is supported.
 #
 def loadModelFromBytes(
-		rawData:typing.Union[bytearray,bytes],
+		rawData:bytearray|bytes,
 		bDebugging:bool = False,
 		encoding:str = None,
 		autoDetectEncoding:bool = True,
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False,
 		sourceID:str = None,
-	) -> typing.Union[JMDict,JMList]:
+	) -> JMDict|JMList:
 
 	assert isinstance(rawData, (bytes,bytearray))
 	assert isinstance(bDebugging, bool)
@@ -250,7 +250,7 @@ def loadModelFromBytes(
 #
 
 def loadListModelFromBytes(
-		rawData:typing.Union[bytearray,bytes],
+		rawData:bytearray|bytes,
 		bDebugging:bool = False,
 		encoding:str = None,
 		autoDetectEncoding:bool = True,
@@ -265,7 +265,7 @@ def loadListModelFromBytes(
 #
 
 def loadDictModelFromBytes(
-		rawData:typing.Union[bytearray,bytes],
+		rawData:bytearray|bytes,
 		bDebugging:bool = False,
 		encoding:str = None,
 		autoDetectEncoding:bool = True,

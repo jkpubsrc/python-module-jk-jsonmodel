@@ -40,7 +40,10 @@
 * 2026-01-01:
 	* Added: Allow specifying an error message with fail(..)
 
-* 2026-06-17:
+* 2026-05-17:
 	* Improved: Better support for default values
 
+* 2026-08-28:
+	* Improved: Type hinting
+	* Fixed: Bug in __contains__()
 

@@ -5,8 +5,8 @@ import typing
 
 
 
-
-class AbstractConstraint(object):
+@typing.runtime_checkable
+class AbstractConstraint(typing.Protocol):
 
 	################################################################################################################################
 	## Constructor
@@ -24,8 +24,8 @@ class AbstractConstraint(object):
 	## Public Methods
 	################################################################################################################################
 
-	def __call__(self, value) -> typing.Union[str,None]:
-		raise NotImplementedError()
+	def __call__(self, value) -> str|None:
+		...
 	#
 
 #
@@ -55,7 +55,7 @@ class _ConstraintSequence(AbstractConstraint):
 	## Public Methods
 	################################################################################################################################
 
-	def __call__(self, value) -> typing.Union[str,None]:
+	def __call__(self, value) -> str|None:
 		for c in self.__sequence:
 			s = c(value)
 			if s:
@@ -67,7 +67,7 @@ class _ConstraintSequence(AbstractConstraint):
 
 
 
-def _packConstraints(constraints:typing.Tuple[AbstractConstraint]) -> typing.Union[AbstractConstraint,None]:
+def _packConstraints(constraints:typing.Tuple[AbstractConstraint]) -> AbstractConstraint|None:
 	assert isinstance(constraints, tuple)
 
 	if len(constraints) == 0:

@@ -77,7 +77,7 @@ class JMRetriever(object):
 	#
 
 	@staticmethod
-	def getValueN(jmData:JMDict, *keySequence:str, refPath:str = None) -> typing.Union[JMValue,None]:
+	def getValueN(jmData:JMDict, *keySequence:str, refPath:str = None) -> JMValue|None:
 		assert isinstance(jmData, JMDict)
 
 		if refPath is not None:
@@ -116,7 +116,7 @@ class JMRetriever(object):
 	#
 
 	@staticmethod
-	def getStrN(jmData:JMDict, *keySequence:str, refPath:str = None) -> typing.Union[str,None]:
+	def getStrN(jmData:JMDict, *keySequence:str, refPath:str = None) -> str|None:
 		v = JMRetriever.getValueN(jmData, *keySequence, refPath=refPath)
 		if v is None:
 			return None
@@ -130,7 +130,7 @@ class JMRetriever(object):
 	#
 
 	@staticmethod
-	def getIntN(jmData:JMDict, *keySequence:str, refPath:str = None) -> typing.Union[int,None]:
+	def getIntN(jmData:JMDict, *keySequence:str, refPath:str = None) -> int|None:
 		v = JMRetriever.getValueN(jmData, *keySequence, refPath=refPath)
 		if v is None:
 			return None
@@ -144,7 +144,7 @@ class JMRetriever(object):
 	#
 
 	@staticmethod
-	def getFloatN(jmData:JMDict, *keySequence:str, refPath:str = None) -> typing.Union[float,None]:
+	def getFloatN(jmData:JMDict, *keySequence:str, refPath:str = None) -> float|None:
 		v = JMRetriever.getValueN(jmData, *keySequence, refPath=refPath)
 		if v is None:
 			return None
@@ -158,7 +158,7 @@ class JMRetriever(object):
 	#
 
 	@staticmethod
-	def getBoolN(jmData:JMDict, *keySequence:str, refPath:str = None) -> typing.Union[bool,None]:
+	def getBoolN(jmData:JMDict, *keySequence:str, refPath:str = None) -> bool|None:
 		v = JMRetriever.getValueN(jmData, *keySequence, refPath=refPath)
 		if v is None:
 			return None
