@@ -8,7 +8,7 @@ __all__ = (
 )
 
 
-
+import os
 import typing
 import re
 import ipaddress
@@ -340,6 +340,52 @@ class _ValidHostName(AbstractConstraint):
 
 ################################################################################################################################
 
+class _FileMustExist(AbstractConstraint):
+
+	def __call__(self, value) -> str|None:
+		assert isinstance(value, str)
+		if os.path.isfile(value):
+			return None
+		return "file does not exist: " + value
+	#
+
+#
+
+class _DirMustExist(AbstractConstraint):
+
+	def __call__(self, value) -> str|None:
+		assert isinstance(value, str)
+		if os.path.isdir(value):
+			return None
+		return "directory does not exist: " + value
+	#
+
+#
+
+class _BaseDirMustExist(AbstractConstraint):
+
+	def __call__(self, value) -> str|None:
+		assert isinstance(value, str)
+
+		path = os.path.abspath(value)
+		path = os.path.normpath(path)
+
+		baseDirPath = os.path.dirname(value)
+		if baseDirPath == value:
+			# this is the root directory.
+			# base directories of the root directory always exist.
+			return None
+
+		if os.path.isdir(baseDirPath):
+			return None
+
+		return "base directory does not exist: " + baseDirPath
+	#
+
+#
+
+################################################################################################################################
+
 class _Or(AbstractConstraint):
 
 	def __init__(self, errMsg:str, *constraints:AbstractConstraint) -> None:
@@ -464,5 +510,20 @@ def hostNameOrIPAddress() -> AbstractConstraint:
 def hostName() -> AbstractConstraint:
 	return _ValidHostName()
 #
+
+# --------------------------------------------------------------------------------------------------------------------------------
+
+def fileMustExist() -> AbstractConstraint:
+	return _FileMustExist()
+#
+
+def dirMustExist() -> AbstractConstraint:
+	return _DirMustExist()
+#
+
+def baseDirMustExist() -> AbstractConstraint:
+	return _BaseDirMustExist()
+#
+
 
 

@@ -51,4 +51,11 @@
 	* Improved: More unit tests
 	* Improved: Documentation
 
+* 2026-08-30:
+	* Added: JMDict.getE()
+	* Added: getPath*(), vPath*()
+	* Added: Path constraints
+
+* 2026-11-28
+	* Improved: I/O now supports pathlib.Path paths
 

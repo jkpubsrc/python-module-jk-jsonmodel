@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+import pathlib
 import typing
 
 import jk_prettyprintobj
@@ -10,7 +12,7 @@ import jk_prettyprintobj
 
 from .JMLocation import JMLocation
 from .AbstractConstraint import AbstractConstraint, _packConstraints
-
+from .MagicAndVersionInfo import MagicAndVersionInfo
 
 
 
@@ -583,6 +585,29 @@ class _JMProperty(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	# --------------------------------------------------------------------------------------------------------------------------------
 
+	def vPathE(self,
+			*constraints:AbstractConstraint,
+		) -> pathlib.Path:
+		if isinstance(self._data, JMValue):
+			ret = self._data.vStrE(*constraints)
+			return pathlib.Path(ret)
+		raise self._data._buildErrorTypeMismatch("string")
+	#
+
+	def vPathN(self,
+			*constraints:AbstractConstraint,
+		) -> pathlib.Path|None:
+		if isinstance(self._data, JMValue):
+			ret = self._data.vStrN(*constraints)
+			if ret is not None:
+				return pathlib.Path(ret)
+			else:
+				return None
+		raise self._data._buildErrorTypeMismatch("string")
+	#
+
+	# --------------------------------------------------------------------------------------------------------------------------------
+
 	def vIntE(self,
 			*constraints:AbstractConstraint,
 		) -> int:
@@ -1147,6 +1172,17 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		return None
 	#
 
+	def getE(self, key:str) -> JMValue|JMList|JMDict:
+		if not isinstance(key, str):
+			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
+
+		if key in self._data:
+			prop = self._data[key]
+			assert isinstance(prop, _JMProperty)
+			return prop._data
+		raise self._buildErrorMissingKey(key)
+	#
+
 	def getv(self, key:str) -> int|float|str|bool|None|JMList|JMDict:
 		if not isinstance(key, str):
 			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
@@ -1212,6 +1248,45 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	# --------------------------------------------------------------------------------------------------------------------------------
 
+	def getMagicAndVersionE(self, key:str,
+			*,
+			identifierConstraints:AbstractConstraint|typing.Sequence[AbstractConstraint]|None = None,
+			versionConstraints:AbstractConstraint|typing.Sequence[AbstractConstraint]|None = None,
+		) -> MagicAndVersionInfo:
+		jmMagic = self.getValueE("magic")
+		strMagic = jmMagic.vStrE()
+		m = re.fullmatch(r"([a-zA-Z_][a-zA-Z0-9_-]*):([0-9]+)", strMagic)
+		if not m:
+			jmMagic.fail(f"Not a valid magic identifier: {strMagic!r}")
+
+		strMetaName = m.group(1)
+
+		if identifierConstraints:
+			if not isinstance(identifierConstraints, AbstractConstraint):
+				identifierConstraints = _packConstraints(identifierConstraints)
+			if identifierConstraints:
+				errMsg = identifierConstraints(strMetaName)
+				if errMsg:
+					raise self._buildConstraintViolation(errMsg)
+
+		try:
+			magicVer = int(m.group(2))
+		except Exception as ee:
+			jmMagic.fail(f"Not a valid magic identifier: {strMagic!r}")
+
+		if versionConstraints:
+			if not isinstance(versionConstraints, AbstractConstraint):
+				versionConstraints = _packConstraints(versionConstraints)
+			if versionConstraints:
+				errMsg = versionConstraints(magicVer)
+				if errMsg:
+					raise self._buildConstraintViolation(errMsg)
+
+		return MagicAndVersionInfo(strMetaName, magicVer, jmMagic._location)
+	#
+
+	# --------------------------------------------------------------------------------------------------------------------------------
+
 	def getDictE(self, key:str,
 			*constraints:AbstractConstraint,
 			defaultValue:JMDict|None = None,
@@ -1272,6 +1347,55 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 
 	################################################################################################################################
 
+	def getPathE(self, key:str,
+			*constraints:AbstractConstraint,
+			defaultValue:pathlib.Path|str|None = None,
+		) -> pathlib.Path:
+		if not isinstance(key, str):
+			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
+
+		if key in self._data:
+			prop = self._data[key]
+			return prop.vPathE(*constraints)
+
+		if defaultValue is not None:
+			if isinstance(defaultValue, str):
+				return pathlib.Path(defaultValue)
+			elif isinstance(defaultValue, pathlib.Path):
+				return defaultValue
+			else:
+				raise TypeError("The default value is of type {} but it must be of type 'str' or 'pathlib.Path!".format(type(defaultValue)))
+
+		raise self._buildErrorMissingKey(key)
+	#
+
+	def getPathN(self, key:str,
+			*constraints:AbstractConstraint,
+			defaultValue:pathlib.Path|str|None = None,
+		) -> pathlib.Path:
+		if not isinstance(key, str):
+			raise TypeError("A specified key is of type {} but it must be of type 'str'!".format(type(key)))
+
+		if key in self._data:
+			prop = self._data[key]
+			ret = prop.vPathN(*constraints)			# there is a key but its value might be null
+		else:
+			ret = None								# no such key
+
+		if ret is None:
+			if defaultValue is not None:
+				if isinstance(defaultValue, str):
+					ret = pathlib.Path(defaultValue)
+				elif isinstance(defaultValue, pathlib.Path):
+					ret = defaultValue
+				else:
+					raise TypeError("The default value is of type {} but it must be of type 'str' or 'pathlib.Path!".format(type(defaultValue)))
+
+		return ret
+	#
+
+	# --------------------------------------------------------------------------------------------------------------------------------
+
 	def getStrE(self, key:str,
 			*constraints:AbstractConstraint,
 			defaultValue:str|None = None,
@@ -1282,9 +1406,11 @@ class JMDict(AbstractJMElement, jk_prettyprintobj.DumpMixin):
 		if key in self._data:
 			prop = self._data[key]
 			return prop.vStrE(*constraints)
+
 		if defaultValue is not None:
 			assert isinstance(defaultValue, str)
 			return defaultValue
+
 		raise self._buildErrorMissingKey(key)
 	#
 

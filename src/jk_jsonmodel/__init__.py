@@ -4,7 +4,7 @@ This python module provides a special parser for JSON files that produces a data
 """
 
 __author__ = "Jürgen Knauth"
-__version__ = "0.2026.8.28"
+__version__ = "0.2026.11.28"
 __email__ = "pubsrc@binary-overflow.de"
 __license__ = "proprietary"
 __copyright__ = "Copyright (c) 2023-2026, Jürgen Knauth"
@@ -12,10 +12,11 @@ __description__ = """This python module provides a special parser for JSON files
 
 
 
+import pathlib
 import bz2
 import gzip
 import chardet
-import typing
+# import typing
 
 import jk_json
 
@@ -55,7 +56,7 @@ def loadModelFromStr(
 		bDebugging:bool = False,
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False,
-		sourceID:str = None,
+		sourceID:str|None = None,
 	) -> JMDict|JMList:
 
 	assert isinstance(textToParse, str)
@@ -100,7 +101,7 @@ def loadListModelFromStr(
 		bDebugging:bool = False,
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False,
-		sourceID:str = None,
+		sourceID:str|None = None,
 	) -> JMList:
 
 	ret = loadModelFromStr(textToParse, bDebugging, errPrintFunc, allowDuplicatePropertyNames, sourceID)
@@ -113,7 +114,7 @@ def loadDictModelFromStr(
 		bDebugging:bool = False,
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False,
-		sourceID:str = None,
+		sourceID:str|None = None,
 	) -> JMDict:
 
 	ret = loadModelFromStr(textToParse, bDebugging, errPrintFunc, allowDuplicatePropertyNames, sourceID)
@@ -132,7 +133,7 @@ def loadDictModelFromStr(
 #								Furthermore NaN, positive and negative infinitiy is supported.
 #
 def loadModelFromFile(
-		filePath:str,
+		filePath:str|pathlib.Path,
 		bDebugging:bool = False,
 		encoding:str = None,
 		autoDetectEncoding:bool = True,
@@ -140,20 +141,25 @@ def loadModelFromFile(
 		allowDuplicatePropertyNames:bool = False
 	) -> JMDict|JMList:
 
-	assert isinstance(filePath, str)
+	assert isinstance(filePath, (str, pathlib.Path))
 	assert isinstance(bDebugging, bool)
 
 	# ----
 
-	if filePath.endswith(".bz2"):
-		with bz2.open(filePath, "rb") as f:
+	if isinstance(filePath, str):
+		file = pathlib.Path(filePath)
+	else:
+		file = filePath
+		filePath = str(filePath)
+
+	if file.suffix == ".bz2":
+		with bz2.open(file, "rb") as f:
 			rawData = f.read()
-	elif filePath.endswith(".gz"):
-		with gzip.open(filePath, "rb") as f:
+	elif file.suffix == ".gz":
+		with gzip.open(file, "rb") as f:
 			rawData = f.read()
 	else:
-		with open(filePath, "rb") as f:
-			rawData = f.read()
+		rawData = file.read_bytes()
 
 	textData = None
 
@@ -180,7 +186,7 @@ def loadModelFromFile(
 #
 
 def loadListModelFromFile(
-		filePath:str,
+		filePath:str|pathlib.Path,
 		bDebugging:bool = False,
 		encoding:str = None,
 		autoDetectEncoding:bool = True,
@@ -194,7 +200,7 @@ def loadListModelFromFile(
 #
 
 def loadDictModelFromFile(
-		filePath:str,
+		filePath:str|pathlib.Path,
 		bDebugging:bool = False,
 		encoding:str = None,
 		autoDetectEncoding:bool = True,
@@ -223,7 +229,7 @@ def loadModelFromBytes(
 		autoDetectEncoding:bool = True,
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False,
-		sourceID:str = None,
+		sourceID:str|None = None,
 	) -> JMDict|JMList:
 
 	assert isinstance(rawData, (bytes,bytearray))
@@ -262,7 +268,7 @@ def loadListModelFromBytes(
 		autoDetectEncoding:bool = True,
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False,
-		sourceID:str = None,
+		sourceID:str|None = None,
 	) -> JMList:
 
 	ret = loadModelFromBytes(rawData, bDebugging, encoding, autoDetectEncoding, errPrintFunc, allowDuplicatePropertyNames, sourceID)
@@ -277,7 +283,7 @@ def loadDictModelFromBytes(
 		autoDetectEncoding:bool = True,
 		errPrintFunc = None,
 		allowDuplicatePropertyNames:bool = False,
-		sourceID:str = None,
+		sourceID:str|None = None,
 	) -> JMDict:
 
 	ret = loadModelFromBytes(rawData, bDebugging, encoding, autoDetectEncoding, errPrintFunc, allowDuplicatePropertyNames, sourceID)

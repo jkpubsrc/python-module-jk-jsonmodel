@@ -11,7 +11,7 @@
 			}
 		],
 		"description": "This python module provides a special parser for JSON files that produces a data model where each value is associated with the location it originated from in the source file.",
-		"development_status": "alpha",
+		"development_status": "beta",
 		"keywords": [
 			"json",
 			"parsing",
@@ -21,7 +21,7 @@
 		"license": "Apache2",
 		"name": "jk_jsonmodel",
 		"packageClass": "python-module",
-		"version": "0.2026.8.28"
+		"version": "0.2026.11.28"
 	},
 	"requirements": {
 		"htmlcssjs_packages": [],
